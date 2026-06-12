@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Happy Potato — a private, local gratitude journal">
+  <meta name="theme-color" content="#c4a882">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Happy Potato">
+  <title>Happy Potato</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400&family=Libre+Franklin:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="theme-potato font-system size-comfortable">
+  <div class="app-shell">
+    <header class="app-header">
+      <button type="button" class="header-btn" id="btn-search" aria-label="Search entries">
+        <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 15.5L20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+      <button type="button" class="app-title-btn" id="btn-home" aria-label="Go to home">
+        <h1 class="app-title">Happy Potato</h1>
+      </button>
+      <button type="button" class="header-btn" id="btn-stats" aria-label="Your statistics">
+        <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="12" width="4" height="8" rx="1" fill="currentColor"/><rect x="10" y="8" width="4" height="12" rx="1" fill="currentColor"/><rect x="16" y="4" width="4" height="16" rx="1" fill="currentColor"/></svg>
+      </button>
+    </header>
+
+    <main class="app-main">
+      <!-- Home — Presently-style timeline -->
+      <section id="screen-today" class="screen active" aria-label="Home">
+        <div id="home-timeline" class="timeline"></div>
+        <p class="empty-state" id="home-empty" hidden>Your timeline is ready. The prompt above is for today.</p>
+        <p class="toast" id="home-toast" role="status" aria-live="polite"></p>
+      </section>
+
+      <!-- Search -->
+      <section id="screen-history" class="screen" aria-label="Search" hidden>
+        <div class="search-bar">
+          <label class="visually-hidden" for="history-search">Search entries</label>
+          <input type="search" id="history-search" class="search-input search-input--bare" placeholder="Search by words or date…" autocomplete="off">
+        </div>
+        <div id="history-list" class="timeline"></div>
+        <p class="empty-state" id="history-no-results" hidden>No entries match your search.</p>
+      </section>
+
+      <!-- On This Day -->
+      <section id="screen-on-this-day" class="screen" aria-label="On this day" hidden>
+        <p class="section-lead">See what you wrote on this calendar day, across every year.</p>
+        <div class="date-picker-row">
+          <label class="picker-label" for="pick-month">Month</label>
+          <select id="pick-month" class="picker-select"></select>
+          <label class="picker-label" for="pick-day">Day</label>
+          <select id="pick-day" class="picker-select"></select>
+        </div>
+        <div id="on-this-day-list" class="on-this-day-list"></div>
+        <p class="empty-state" id="on-this-day-empty" hidden>Nothing recorded for this day yet.</p>
+      </section>
+
+      <!-- Settings -->
+      <section id="screen-settings" class="screen" aria-label="Settings" hidden>
+        <h2 class="settings-heading">Theme</h2>
+        <div id="theme-grid" class="theme-grid"></div>
+        <h2 class="settings-heading">Font</h2>
+        <fieldset class="option-group">
+          <legend class="visually-hidden">Font style</legend>
+          <label class="option-chip"><input type="radio" name="font-family" value="system" checked><span>System / Arial</span></label>
+          <label class="option-chip"><input type="radio" name="font-family" value="calibri"><span>Calibri</span></label>
+          <label class="option-chip"><input type="radio" name="font-family" value="franklin"><span>Franklin Gothic</span></label>
+          <label class="option-chip"><input type="radio" name="font-family" value="serif"><span>Serif</span></label>
+        </fieldset>
+        <h2 class="settings-heading">Text size</h2>
+        <fieldset class="option-group">
+          <legend class="visually-hidden">Text size</legend>
+          <label class="option-chip"><input type="radio" name="text-size" value="small"><span>Small</span></label>
+          <label class="option-chip"><input type="radio" name="text-size" value="cozy"><span>Cozy (~11pt)</span></label>
+          <label class="option-chip"><input type="radio" name="text-size" value="comfortable" checked><span>Comfortable</span></label>
+          <label class="option-chip"><input type="radio" name="text-size" value="large"><span>Large</span></label>
+          <label class="option-chip"><input type="radio" name="text-size" value="extra-large"><span>Extra large</span></label>
+        </fieldset>
+        <h2 class="settings-heading">Backup</h2>
+        <p class="settings-note">Your entries stay on this device. Export a copy anytime.</p>
+        <div class="backup-actions">
+          <button type="button" class="btn btn-secondary" id="export-btn">Export JSON</button>
+          <button type="button" class="btn btn-secondary" id="import-btn">Import JSON</button>
+        </div>
+        <p class="toast" id="backup-toast" role="status" aria-live="polite"></p>
+        <input type="file" id="import-file" accept=".json,application/json" hidden>
+      </section>
+    </main>
+
+    <div class="theme-illustration-wrap" id="theme-illustration-wrap" aria-hidden="true">
+      <div class="theme-illustration" id="theme-illustration">🌿</div>
+    </div>
+
+    <button type="button" class="fab" id="fab-on-this-day" aria-label="On this day">
+      <svg class="icon-svg icon-svg--fab" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 3v4M16 3v4M4 10h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+
+    <nav class="bottom-nav" aria-label="Main navigation">
+      <button type="button" class="nav-btn active" data-screen="today">
+        <span class="nav-icon" aria-hidden="true">⌂</span>
+        <span class="nav-label">Home</span>
+      </button>
+      <button type="button" class="nav-btn" data-screen="history">
+        <span class="nav-icon" aria-hidden="true">⌕</span>
+        <span class="nav-label">Search</span>
+      </button>
+      <button type="button" class="nav-btn" data-screen="on-this-day">
+        <span class="nav-icon" aria-hidden="true">◷</span>
+        <span class="nav-label">On This Day</span>
+      </button>
+      <button type="button" class="nav-btn" data-screen="settings">
+        <span class="nav-icon" aria-hidden="true">⚙</span>
+        <span class="nav-label">Settings</span>
+      </button>
+    </nav>
+  </div>
+
+  <dialog class="entry-dialog" id="entry-dialog">
+    <form method="dialog" class="entry-dialog-inner" id="entry-dialog-form">
+      <header class="dialog-header">
+        <h2 class="dialog-date" id="dialog-date"></h2>
+        <button type="button" class="btn-icon" id="dialog-close" aria-label="Close">×</button>
+      </header>
+      <hr class="divider">
+      <label class="visually-hidden" for="dialog-text">Entry text</label>
+      <textarea id="dialog-text" class="entry-textarea entry-textarea--bare" rows="8"></textarea>
+      <div class="dialog-actions">
+        <button type="submit" class="btn btn-primary" id="dialog-save">Save</button>
+      </div>
+      <p class="toast" id="dialog-toast" role="status" aria-live="polite"></p>
+    </form>
+  </dialog>
+
+  <dialog class="stats-dialog" id="stats-dialog">
+    <div class="stats-dialog-inner">
+      <header class="dialog-header">
+        <h2 class="stats-title">Your notebook</h2>
+        <button type="button" class="btn-icon" id="stats-close" aria-label="Close">×</button>
+      </header>
+      <p class="stats-lead">A quiet look at your writing — no pressure, just facts.</p>
+      <dl class="stats-list" id="stats-list"></dl>
+      <button type="button" class="btn btn-secondary stats-dismiss" id="stats-dismiss">Close</button>
+    </div>
+  </dialog>
+
+  <div class="weather-layer" id="weather-layer" aria-hidden="true"></div>
+  <script src="js/app.js"></script>
+</body>
+</html>
